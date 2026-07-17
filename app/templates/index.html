@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}OCR App — Upload an Image{% endblock %}
+
+{% block content %}
+
+<section class="hero" aria-labelledby="hero-heading">
+  <h1 class="hero__title" id="hero-heading">Extract Text from Images</h1>
+  <p class="hero__subtitle">
+    Upload a photo, scan, or screenshot — we'll extract the text using Tesseract OCR.
+  </p>
+</section>
+
+<section class="upload-section" aria-labelledby="upload-heading">
+  <h2 class="upload-section__heading sr-only" id="upload-heading">Upload an Image</h2>
+
+  <form
+    id="upload-form"
+    class="upload-form"
+    action="{{ url_for('main.upload') }}"
+    method="POST"
+    enctype="multipart/form-data"
+    novalidate
+    aria-label="Image upload form"
+  >
+    
+    <div
+      class="drop-zone"
+      id="drop-zone"
+      role="button"
+      tabindex="0"
+      aria-label="Drag and drop an image here or click to browse"
+    >
+      <input
+        type="file"
+        id="image-input"
+        name="image"
+        class="drop-zone__input"
+        accept=".png,.jpg,.jpeg,.gif,.bmp,.tiff,.webp"
+        required
+        aria-required="true"
+        aria-describedby="file-hint drop-zone-feedback"
+      />
+
+      <div class="drop-zone__content">
+        <div class="drop-zone__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <p class="drop-zone__text">
+          <strong>Drag &amp; drop</strong> an image here, or <strong>click</strong> to browse
+        </p>
+        <p class="drop-zone__hint" id="file-hint">
+          PNG, JPG, JPEG, GIF, BMP, TIFF, WEBP — max 16 MB
+        </p>
+      </div>
+    </div>
+
+    <div id="image-preview-container" class="image-preview" hidden aria-live="polite">
+      <img
+        id="image-preview"
+        src=""
+        alt="Selected image preview"
+        class="image-preview__img"
+      />
+      <p id="image-preview-name" class="image-preview__name"></p>
+    </div>
+
+    <div id="drop-zone-feedback" class="drop-zone__feedback" aria-live="assertive" role="status"></div>
+
+    <div class="form-group form-group--actions">
+      <button
+        type="submit"
+        id="submit-btn"
+        class="btn btn--primary btn--large"
+        aria-label="Upload image and extract text"
+      >
+        <svg class="btn__icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          <line x1="11" y1="8" x2="11" y2="14" />
+          <line x1="8" y1="11" x2="14" y2="11" />
+        </svg>
+        Extract Text
+      </button>
+    </div>
+
+    <div id="loading-indicator" class="loading" hidden aria-live="assertive" role="status">
+      <span class="loading__spinner" aria-hidden="true"></span>
+      <span class="loading__text">Uploading image, please wait…</span>
+    </div>
+
+  </form>
+</section>
+
+<section class="features" aria-label="Features">
+  <h2 class="features__title sr-only">Features</h2>
+  <div class="features__grid">
+    <article class="feature-card">
+      <div class="feature-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14,2 14,8 20,8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <polyline points="10,9 9,9 8,9" />
+        </svg>
+      </div>
+      <h3 class="feature-card__title">Multiple Formats</h3>
+      <p class="feature-card__desc">Supports PNG, JPG, BMP, TIFF, WEBP, and more.</p>
+    </article>
+    <article class="feature-card">
+      <div class="feature-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+      </div>
+      <h3 class="feature-card__title">Fast Extraction</h3>
+      <p class="feature-card__desc">Powered by the Tesseract OCR engine for quick results.</p>
+    </article>
+    <article class="feature-card">
+      <div class="feature-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </div>
+      <h3 class="feature-card__title">Private &amp; Secure</h3>
+      <p class="feature-card__desc">Images are processed locally on the server and not shared.</p>
+    </article>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}OCR App — Result{% endblock %}
+
+{% block content %}
+
+<section class="result-section" aria-labelledby="result-heading">
+
+  <h1 class="result-section__title" id="result-heading">OCR Result</h1>
+
+  <div class="result-meta">
+    {% if original_filename %}
+      <span class="result-meta__item">
+        <span class="result-meta__label">File:</span>
+        <strong>{{ original_filename }}</strong>
+      </span>
+    {% endif %}
+
+    {% if extracted_text %}
+      <span class="result-meta__badge result-meta__badge--success">✅ Text Extracted</span>
+    {% elif ocr_error %}
+      <span class="result-meta__badge result-meta__badge--error">❌ OCR Failed</span>
+    {% else %}
+      <span class="result-meta__badge result-meta__badge--success">✅ Upload Successful</span>
+    {% endif %}
+
+    {% if confidence is not none and extracted_text %}
+      <span class="result-meta__badge result-meta__badge--confidence"
+            title="Mean Tesseract confidence score">
+        📊 {{ confidence }}% confidence
+      </span>
+    {% endif %}
+  </div>
+
+  <div class="result-layout">
+
+    {% if image_url %}
+    <div class="result-image-panel">
+      <p class="result-image-panel__label">Uploaded Image</p>
+      <img
+        src="{{ image_url }}"
+        alt="Uploaded image: {{ original_filename or filename }}"
+        class="result-image-panel__img"
+        loading="lazy"
+      />
+    </div>
+    {% endif %}
+
+    <div class="result-text-panel">
+
+      {% if extracted_text %}
+
+        <div class="result-panel__toolbar">
+          <span class="result-panel__label">Extracted Text</span>
+          <div class="result-panel__actions">
+            <button
+              id="copy-btn"
+              class="btn btn--secondary btn--small"
+              aria-label="Copy extracted text to clipboard"
+              data-target="extracted-text-output"
+            >📋 Copy</button>
+            <button
+              id="download-btn"
+              class="btn btn--secondary btn--small"
+              aria-label="Download extracted text as a plain-text file"
+              data-filename="{{ (original_filename or 'extracted') | replace('.', '_') }}.txt"
+            >⬇️ Download</button>
+          </div>
+        </div>
+
+        <pre
+          id="extracted-text-output"
+          class="result-panel__output"
+          aria-label="Extracted text"
+          tabindex="0"
+        >{{ extracted_text }}</pre>
+
+        <p class="result-panel__stats">
+          {% if word_count is defined %}
+            {{ word_count }} word{{ 's' if word_count != 1 else '' }}
+            &middot;
+            {{ char_count }} char{{ 's' if char_count != 1 else '' }}
+          {% endif %}
+        </p>
+
+      {% elif ocr_error %}
+
+        <div class="result-ocr-error" role="alert">
+          <div class="result-ocr-error__icon" aria-hidden="true">❌</div>
+          <h2 class="result-ocr-error__title">OCR Extraction Failed</h2>
+          <p class="result-ocr-error__message">{{ ocr_error }}</p>
+          <div class="result-ocr-error__hint">
+            <p><strong>Possible fixes:</strong></p>
+            <ul>
+              <li>Ensure Tesseract OCR is installed:
+                <code>sudo apt install tesseract-ocr</code></li>
+              <li>Try a clearer or higher-resolution image.</li>
+              <li>Check that the image contains readable text.</li>
+            </ul>
+          </div>
+        </div>
+
+      {% else %}
+
+        <div class="result-pending" role="status">
+          <div class="result-pending__icon" aria-hidden="true">🔍</div>
+          <h2 class="result-pending__title">No Text Detected</h2>
+          <p class="result-pending__desc">
+            Tesseract could not find any text in this image.<br>
+            Try a higher-resolution scan or a different image.
+          </p>
+        </div>
+
+      {% endif %}
+
+    </div>
+
+  </div>
+
+  <div class="result-actions">
+    <a
+      href="{{ url_for('main.index') }}"
+      class="btn btn--primary"
+      id="upload-another-btn"
+    >
+      ← Upload Another Image
+    </a>
+  </div>
+
+</section>
+
+{% endblock %}
